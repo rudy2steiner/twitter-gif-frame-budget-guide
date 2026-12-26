@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Twitter &amp; X GIF Frame Budget Calculator — MP4 vs Real GIF Guide</title>
+  <meta name="description" content="Interactive guide and frame-budget calculator explaining why X (Twitter) stores GIFs as MP4 streams and how resolution, FPS, and palette size affect real .gif file sizes." />
+  <style>
+    :root { --bg:#0f1115; --card:#171a21; --text:#eef1f6; --muted:#9aa3b2; --accent:#a855f7; --border:#272c38; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    main { max-width:760px; margin:0 auto; padding:36px 20px 64px; }
+    h1 { font-size:1.9rem; line-height:1.25; margin:0 0 12px; }
+    p { color:var(--muted); margin:0 0 16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin:20px 0; }
+    label { display:flex; justify-content:space-between; font-size:0.95rem; margin:12px 0 6px; color:var(--text); }
+    input[type=range] { width:100%; accent-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-top:18px; }
+    .stat { background:#11141a; border:1px solid var(--border); border-radius:10px; padding:14px; }
+    .stat .k { font-size:0.8rem; color:var(--muted); }
+    .stat .v { font-size:1.35rem; font-weight:700; color:#fff; margin-top:4px; }
+    a { color:#c084fc; text-decoration:underline; }
+    .cta { display:inline-block; margin-top:8px; padding:10px 16px; background:var(--accent); color:#fff; text-decoration:none; border-radius:8px; font-weight:600; }
+    ul { color:var(--muted); padding-left:20px; }
+    li { margin:6px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Twitter &amp; X GIF Frame Budget Calculator</h1>
+    <p>When you upload an animated GIF to X (formerly Twitter), the platform re-encodes it into a looping, muted MP4 stream to save bandwidth. If you need a real <code>.gif</code> file for WhatsApp, Slack, Notion, or slide decks, palette size and frame rate quickly determine whether the file stays lightweight or balloons past upload limits.</p>
+
+    <section class="card">
+      <h2 style="margin-top:0;font-size:1.2rem;">Interactive .gif Size Estimator</h2>
+      <label><span>Width (px)</span><strong id="wVal">480 px</strong></label>
+      <input id="w" type="range" min="240" max="720" step="40" value="480" />
+
+      <label><span>Duration (seconds)</span><strong id="dVal">3.0 s</strong></label>
+      <input id="d" type="range" min="1" max="10" step="0.5" value="3" />
+
+      <label><span>Frame Rate (FPS)</span><strong id="fVal">15 fps</strong></label>
+      <input id="f" type="range" min="8" max="24" step="1" value="15" />
+
+      <label><span>Color Palette</span><strong id="cVal">128 colors</strong></label>
+      <input id="c" type="range" min="32" max="256" step="32" value="128" />
+
+      <div class="grid">
+        <div class="stat"><div class="k">Total Frames</div><div class="v" id="frames">45</div></div>
+        <div class="stat"><div class="k">Est. Real GIF Size</div><div class="v" id="gifSize">~1.4 MB</div></div>
+        <div class="stat"><div class="k">Est. Original MP4</div><div class="v" id="mp4Size">~0.24 MB</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;font-size:1.2rem;">Practical Tips for Cleaner X / Twitter GIF Exports</h2>
+      <ul>
+        <li><strong>Drop from 24 fps to 12–15 fps:</strong> Cuts GIF size nearly in half while keeping reaction loops smooth.</li>
+        <li><strong>Cap width at 480 px for chat apps:</strong> WhatsApp, Discord, and Slack preview reaction GIFs cleanly at 480 px without heavy LZW overhead.</li>
+        <li><strong>Keep the original MP4 when quality matters:</strong> MP4 uses inter-frame compression and full 24-bit color, making it 5–8x smaller than an equivalent 256-color GIF.</li>
+      </ul>
+      <p>Need to save a public post animation directly as a real <code>.gif</code> or the original high-quality MP4 in your browser? Try <a href="https://www.xgifdownloader.org/" rel="noopener">X GIF Downloader</a> — free, no account required.</p>
+      <a class="cta" href="https://www.xgifdownloader.org/" rel="noopener">Open X GIF Downloader →</a>
+    </section>
+  </main>
+  <script>
+    const els = ['w','d','f','c'].map(id => document.getElementById(id));
+    function update() {
+      const w = +els[0].value, d = +els[1].value, f = +els[2].value, c = +els[3].value;
+      document.getElementById('wVal').textContent = w + ' px';
+      document.getElementById('dVal').textContent = d.toFixed(1) + ' s';
+      document.getElementById('fVal').textContent = f + ' fps';
+      document.getElementById('cVal').textContent = c + ' colors';
+      const frames = Math.round(d * f);
+      const h = Math.round(w * 0.6);
+      const bpp = Math.log2(c) / 8;
+      // LZW + frame delta heuristic ~0.22 of raw paletted bytes
+      const gifMB = (frames * w * h * bpp * 0.22) / (1024 * 1024);
+      const mp4MB = (d * (w / 480) * 0.08);
+      document.getElementById('frames').textContent = frames;
+      document.getElementById('gifSize').textContent = '~' + gifMB.toFixed(2) + ' MB';
+      document.getElementById('mp4Size').textContent = '~' + mp4MB.toFixed(2) + ' MB';
+    }
+    els.forEach(e => e.addEventListener('input', update));
+    update();
+  </script>
+</body>
+</html>
